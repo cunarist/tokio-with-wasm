@@ -128,7 +128,19 @@ impl WorkerPool {
     // instantiating the wasm module. Later it might receive further
     // messages about code to run on the wasm module.
     let worker_init = Object::new();
-    Reflect::set(&worker_init, &JsString::from("module_or_path"), &module())?;
+    // Blob workers cannot resolve relative module paths against their
+    // blob: base URL, so absolutize string paths against the page URL.
+    // Non-string module values (e.g. a WebAssembly.Module) pass through.
+    let module_or_path = module();
+    let module_or_path = match module_or_path.as_string() {
+      Some(path) => web_sys::window()
+        .and_then(|w| w.location().href().ok())
+        .and_then(|href| Url::new_with_base(&path, &href).ok())
+        .map(|url| JsValue::from_str(&url.href()))
+        .unwrap_or(module_or_path),
+      None => module_or_path,
+    };
+    Reflect::set(&worker_init, &JsString::from("module_or_path"), &module_or_path)?;
     Reflect::set(&worker_init, &JsString::from("memory"), &memory())?;
     worker.post_message(&worker_init)?;
 
