@@ -557,7 +557,7 @@ fn send_in_waker_drop() {
 
   // Replacing the old waker must not deadlock.
   let (tx, mut rx) = broadcast::channel(16);
-  let mut fut = Box::pin(async {
+  let mut fut = pin!(async {
     let _ = rx.recv().await;
   });
   let waker = Waker::from(Arc::new(SendOnDrop(tx)));
@@ -572,7 +572,7 @@ fn send_in_waker_drop() {
 
   // Waking must not deadlock.
   let (tx, mut rx) = broadcast::channel(16);
-  let mut fut = Box::pin(async {
+  let mut fut = pin!(async {
     let _ = rx.recv().await;
   });
   let waker = Waker::from(Arc::new(SendOnDrop(tx.clone())));

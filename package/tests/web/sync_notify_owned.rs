@@ -1,5 +1,6 @@
 use crate::support::{assert_pending, assert_ready, spawn};
 use std::future::Future;
+use std::pin::pin;
 use std::sync::Arc;
 use std::task::{Context, Wake, Waker};
 use tokio::sync::Notify;
@@ -182,7 +183,7 @@ fn notify_in_drop_after_wake() {
     }
   }
 
-  let mut fut = Box::pin(async {
+  let mut fut = pin!(async {
     notify.clone().notified_owned().await;
   });
 
