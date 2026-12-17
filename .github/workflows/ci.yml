@@ -36,4 +36,8 @@ jobs:
       - uses: kunobi-ninja/kache-action@v1
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: npx prettier --check "**/*.{md,js}"
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version: "24"
+          run-install: false
+      - run: vp dlx prettier@3.10.3 --check "**/*.{md,js}"
