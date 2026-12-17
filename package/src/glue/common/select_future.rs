@@ -39,12 +39,13 @@ impl<T> Future for SelectFuture<T> {
 mod tests {
   use super::*;
   use std::future::{pending, ready};
+  use std::pin::pin;
   use std::task::Waker;
   use wasm_bindgen_test::wasm_bindgen_test;
 
   fn poll(future: SelectFuture<i32>) -> Poll<i32> {
     let mut cx = Context::from_waker(Waker::noop());
-    Box::pin(future).as_mut().poll(&mut cx)
+    pin!(future).as_mut().poll(&mut cx)
   }
 
   #[wasm_bindgen_test]
